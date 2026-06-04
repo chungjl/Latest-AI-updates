@@ -5,9 +5,11 @@ type SidebarProps = {
   activeCategory: string;
   totalItems: number;
   highValueCount: number;
+  reportReady: boolean;
   collapsed: boolean;
   onToggleCollapsed: () => void;
   onViewChange: (view: string) => void;
+  onReportOpen: () => void;
 };
 
 const navItems = [
@@ -24,9 +26,11 @@ export function Sidebar({
   activeCategory,
   totalItems,
   highValueCount,
+  reportReady,
   collapsed,
   onToggleCollapsed,
   onViewChange,
+  onReportOpen,
 }: SidebarProps) {
   return (
     <aside className={collapsed ? "sidebar isCollapsed" : "sidebar"}>
@@ -64,14 +68,14 @@ export function Sidebar({
         ))}
       </nav>
 
-      <div className="sideInsight">
+      <div className={activeView === "report" ? "sideInsight isActive" : "sideInsight"}>
         <Sparkles size={26} />
         <div>
-          <strong>智能日报已生成</strong>
+          <strong>{reportReady ? "智能日报已生成" : "智能日报待生成"}</strong>
           <span>
             今天聚合 {totalItems} 条资讯，模型已识别 {highValueCount} 个高价值信号。
           </span>
-          <button type="button">
+          <button type="button" onClick={onReportOpen} title="查看报告" aria-label="查看报告">
             <span>查看报告</span>
             <ArrowRight size={18} />
           </button>
