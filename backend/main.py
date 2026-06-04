@@ -13,6 +13,7 @@ from .news import (
     generate_daily_brief,
     generate_summaries,
     create_or_update_source,
+    ensure_bootstrap,
     get_app_config,
     get_bookmarks,
     get_event_detail,
@@ -38,6 +39,7 @@ from .scheduler import scheduler
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    ensure_bootstrap()
     scheduler.start()
     if get_app_config()["scheduler"].get("run_on_startup", False):
         await scheduler.run_refresh(trigger="startup")

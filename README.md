@@ -1,6 +1,6 @@
 # AI 每日情报
 
-一个本地运行的 AI 资讯看板。后端使用 FastAPI，前端使用 Vite + React + TypeScript。它会从 `sources.json` 里的 RSS/Atom/官方页面来源抓取条目，按关键词分类、去重、保留来源链接，并在 Web 页面里展示。
+一个本地运行的 AI 资讯看板。后端使用 FastAPI，前端使用 Vite + React + TypeScript。它会从 `sources.json` 里的 RSS/Atom/官方页面来源抓取条目，按关键词分类、去重、保留来源链接，并在 Web 页面里展示；Web 侧边栏提供“查看报告”入口，用当前资讯池、每日简报、事件、分类和来源状态生成情报报告。
 
 ## 运行
 
@@ -31,16 +31,49 @@ uvicorn backend.main:app --host 0.0.0.0 --port 8000
 npm run dev
 ```
 
-虚拟机内打开：
+默认 Vite 开发地址是：
 
 ```text
-http://127.0.0.1:5173
+http://127.0.0.1:5178
+```
+
+`npm run dev` 使用严格端口。如果 `5178` 被占用会直接报错，避免误打开其他应用。Docker 本地全栈预览仍使用 `8080`。
+
+Windows PowerShell 推荐先看：
+
+```text
+docs/WINDOWS_SETUP.md
+```
+
+最省心的 Windows 本地方式是：Windows 原生运行 Python/Vite，PostgreSQL 用 Docker 单独跑，并显式设置：
+
+```powershell
+$env:DATABASE_URL="postgresql://ai_intel:ai_intel@127.0.0.1:5432/latest_ai_updates"
+```
+
+如果要在 Windows 本地直接用容器看完整效果：
+
+```powershell
+docker compose -f docker-compose.local.yml up -d --build
+docker compose -f docker-compose.local.yml exec api python scripts/setup_db.py
+```
+
+然后打开：
+
+```text
+http://127.0.0.1:8080/
+```
+
+前端开发模式打开：
+
+```text
+http://127.0.0.1:5178
 ```
 
 如果在虚拟机里运行、从宿主机 Windows 访问：
 
 ```text
-http://192.168.68.129:5173
+http://192.168.68.129:5178
 ```
 
 第一次打开后点击“刷新来源”。也可以直接访问：
@@ -90,11 +123,36 @@ http://127.0.0.1:8000/api/refresh
 - Docker Compose 部署模板
 - 来源新增/更新/禁用 API
 - 本地规则摘要和每日简报生成
+- Web 侧边栏“查看报告”，支持汇总高价值信号、事件、分类、来源状态并复制报告文本
 - 按链接去重
 - 中文分类标签
 - 重要度粗评分
 - 来源类型和原文链接
 - 搜索和分类筛选
+
+## 开发文档
+
+本仓库已按后续迭代需要补充开发文档：
+
+- `AGENTS.md`：编码代理工作规则和收尾要求
+- `docs/PROJECT_OVERVIEW.md`：项目概览和当前边界
+- `docs/ARCHITECTURE.md`：架构和关键调用链
+- `docs/MODULES.md`：模块职责
+- `docs/API.md`：HTTP API
+- `docs/DATABASE.md`：PostgreSQL schema 和数据文件
+- `docs/SETUP.md`：安装、启动和环境变量
+- `docs/WINDOWS_SETUP.md`：Windows 本地开发和 Docker/PostgreSQL 适配
+- `docs/TESTING.md`：验证方式和测试缺口
+- `docs/DECISIONS.md`：当前技术决策
+- `docs/PACKAGING.md`：Docker、Nginx 和小程序发布
+- `docs/PLAN.md`、`docs/TASKS.md`、`docs/PROGRESS.md`：计划、任务和状态快照
+- `docs/IMPLEMENTATION_PROMPTS.md`：后续迭代提示词模板
+
+后续让编码代理接手时，可以直接说：
+
+```text
+按 AGENTS.md 执行，开始下一阶段
+```
 
 ## 定时刷新
 
@@ -125,7 +183,7 @@ GET /api/status
 sudo -u postgres createuser zhong
 sudo -u postgres createdb latest_ai_updates -O zhong
 . .venv/bin/activate
-PYTHONPATH=. python scripts/setup_db.py
+python scripts/setup_db.py
 ```
 
 如果云服务器上用自定义连接串，设置：
@@ -223,7 +281,7 @@ docker compose exec api python scripts/setup_db.py
 
 ## 下一步建议
 
-1. 把搜索、收藏、专题追踪接入前端页面。
-2. 事件聚合升级为 embedding/LLM 聚类，减少同义标题误分组。
-3. 增加登录、多用户、权限和审计日志。
-4. 增加来源质量评分、失败告警和后台管理页。
+1. Web 搜索接入 `/api/search`，支持服务端搜索。
+2. Web 内实现事件详情和专题详情面板。
+3. 明确每日简报日期口径，当前代码使用 UTC date。
+4. 增加来源质量评分、失败告警和备份恢复说明。

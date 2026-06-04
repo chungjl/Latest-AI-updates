@@ -8,6 +8,7 @@ import { DashboardHeader } from "./components/DashboardHeader";
 import { EventPanel } from "./components/EventPanel";
 import { MetricCard } from "./components/MetricCard";
 import { NewsCard } from "./components/NewsCard";
+import { ReportView } from "./components/ReportView";
 import { Sidebar } from "./components/Sidebar";
 import { SourceHealthPanel } from "./components/SourceHealthPanel";
 import { TopicPanel } from "./components/TopicPanel";
@@ -317,9 +318,11 @@ function App() {
         activeCategory={activeCategory}
         totalItems={payload.items.length}
         highValueCount={highImportanceCount}
+        reportReady={!!dailyBrief?.highlights?.length}
         collapsed={sidebarCollapsed}
         onToggleCollapsed={() => setSidebarCollapsed((collapsed) => !collapsed)}
         onViewChange={setActiveView}
+        onReportOpen={() => setActiveView("report")}
       />
 
       <main className="content">
@@ -453,6 +456,19 @@ function App() {
               </div>
             </section>
           </div>
+        )}
+
+        {activeView === "report" && (
+          <ReportView
+            payload={payload}
+            dailyBrief={dailyBrief}
+            briefLoading={briefLoading}
+            events={events}
+            categories={categories}
+            sources={sources}
+            status={systemStatus}
+            onGenerateBrief={generateBrief}
+          />
         )}
 
         {activeView === "sources" && (
